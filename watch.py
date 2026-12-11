@@ -3,6 +3,7 @@ import csv
 from ipaddress import ip_address
 from pathlib import Path
 import sys
+import webbrowser
 
 from config import load as load_config
 from flows import read
@@ -29,11 +30,14 @@ def host_arg(value):
 
 def arguments():
     parser = argparse.ArgumentParser(description="Read a firewall flow export.")
-    parser.add_argument("csv", nargs="?", type=Path, default=ROOT / "data" / "flows.csv")
+    parser.add_argument("csv", nargs="?", type=Path, help="flow export CSV path")
+    parser.add_argument("--input", type=Path, help="flow export CSV path, defaults to data/flows.csv")
     parser.add_argument("--config", type=Path, default=ROOT / "config.json",
                         help="JSON config path, defaults to config.json next to watch.py")
-    parser.add_argument("--output", type=Path, default=Path("out/network.html"),
+    parser.add_argument("--out", "--output", dest="out", type=Path, default=Path("out/network.html"),
                         help="HTML report path, defaults to out/network.html")
+    parser.add_argument("--open", action="store_true",
+                        help="open the generated report in the default browser")
     parser.add_argument("--kind", choices=KINDS, help="show one type of alert")
     parser.add_argument("--host", type=host_arg, help="show alerts for one source address")
     parser.add_argument("--limit", type=line_limit, default=30,
@@ -46,10 +50,21 @@ def arguments():
     return parser.parse_args()
 
 
+def _resolve_input(args):
+    if args.csv is not None and args.input is not None:
+        raise ValueError("pass the CSV path either positionally or with --input, not both")
+    return args.input or args.csv or (ROOT / "data" / "flows.csv")
+
+
 def main():
     args = arguments()
     try:
-        if args.csv.resolve() == args.output.resolve():
+        csv_path = _resolve_input(args)
+        if not csv_path.exists():
+            raise ValueError(f"input file not found: {csv_path}")
+        if not csv_path.is_file():
+            raise ValueError(f"input path is not a file: {csv_path}")
+        if csv_path.resolve() == args.out.resolve():
             raise ValueError("choose an output path different from the input")
         if args.dismiss:
             for line_text, reason in args.dismiss:
@@ -60,17 +75,22 @@ def main():
                 save_dismissal(line_num, reason, analyst=args.analyst, path=NOTES_PATH)
         cfg = load_config(args.config)
         notes = load_notes(NOTES_PATH)
-        export = read(args.csv)
+        export = read(csv_path)
+        if not export.flows:
+            detail = f" ({len(export.issues)} row warning(s))" if export.issues else ""
+            raise ValueError(f"no valid flow rows found in {csv_path}{detail}")
         alerts = select(scan(export, cfg), kind=args.kind, host=args.host)
-        write_html(args.output, export, alerts, notes=notes)
+        write_html(args.out, export, alerts, notes=notes)
     except (OSError, ValueError, csv.Error) as error:
-        print(f"Could not finish the report: {error}", file=sys.stderr)
+        print(f"Error: {error}", file=sys.stderr)
         return 1
     if args.summary:
         print(incident_summary(export, alerts, notes=notes))
     else:
         print(console(export, alerts, args.limit, notes=notes))
-        print(f"Report: {args.output}")
+        print(f"Report: {args.out}")
+    if args.open:
+        webbrowser.open(args.out.resolve().as_uri())
     return 0
 
 

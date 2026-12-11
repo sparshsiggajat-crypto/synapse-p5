@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Watch — flows.csv</title>
+<style>* {
+  box-sizing: border-box;
+}
+
+:root,
+[data-theme="dark"] {
+  --bg: #060a12;
+  --bg-elevated: #0b1322;
+  --panel: #0f1a2e;
+  --panel-hover: #14223c;
+  --inset: rgba(6, 10, 18, 0.72);
+  --border: rgba(34, 211, 238, 0.24);
+  --border-strong: rgba(34, 211, 238, 0.55);
+  --text: #e6f0fa;
+  --text-strong: #ffffff;
+  --muted: #9eb3cb;
+  --cyan: #22d3ee;
+  --teal: #2dd4bf;
+  --high: #ff4d6d;
+  --high-bg: rgba(255, 77, 109, 0.2);
+  --high-text: #ffe0e6;
+  --medium: #fbbf24;
+  --medium-bg: rgba(251, 191, 36, 0.16);
+  --medium-text: #fef3c7;
+  --routine: #34d399;
+  --routine-bg: rgba(52, 211, 153, 0.16);
+  --routine-text: #d1fae5;
+  --dismissed: #94a3b8;
+  --dismissed-bg: rgba(100, 116, 139, 0.22);
+  --dismissed-text: #e2e8f0;
+  --svg-bg: #070d18;
+  --svg-grid: #1e3250;
+  --svg-axis: #33527a;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  color-scheme: dark;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --panel: #f8fafc;
+  --panel-hover: #eef6ff;
+  --inset: #f1f5f9;
+  --border: #cbd5e1;
+  --border-strong: #0891b2;
+  --text: #0f172a;
+  --text-strong: #020617;
+  --muted: #475569;
+  --cyan: #0e7490;
+  --teal: #0f766e;
+  --high: #be123c;
+  --high-bg: #ffe4e6;
+  --high-text: #881337;
+  --medium: #b45309;
+  --medium-bg: #fef3c7;
+  --medium-text: #78350f;
+  --routine: #047857;
+  --routine-bg: #d1fae5;
+  --routine-text: #064e3b;
+  --dismissed: #475569;
+  --dismissed-bg: #e2e8f0;
+  --dismissed-text: #1e293b;
+  --svg-bg: #f8fafc;
+  --svg-grid: #dbe4ef;
+  --svg-axis: #94a3b8;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(34, 211, 238, 0.12), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(45, 212, 191, 0.09), transparent 38%),
+    var(--bg);
+}
+
+.inner {
+  width: min(1160px, 100%);
+  margin-inline: auto;
+  padding-inline: 1.1rem;
+}
+
+.topbar {
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  padding: 1.05rem 0;
+}
+
+.topbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 0.2rem;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  color: var(--text-strong);
+  letter-spacing: 0.02em;
+}
+
+.verdict {
+  margin-top: 0.35rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.topbar-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.meta-line {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.theme-toggle,
+.btn {
+  appearance: none;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.38rem 0.72rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.theme-toggle:hover,
+.btn:hover {
+  background: var(--panel-hover);
+  border-color: var(--cyan);
+}
+
+.btn.is-active {
+  background: var(--cyan);
+  color: #04131c;
+  border-color: var(--cyan);
+}
+
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.5rem 0;
+}
+
+.nav-links a {
+  flex: 0 0 auto;
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--text);
+  padding: 0.3rem 0.65rem;
+  border-radius: 0.4rem;
+  border: 1px solid transparent;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.nav-links a:hover {
+  background: var(--panel);
+  border-color: var(--border-strong);
+  color: var(--cyan);
+}
+
+main {
+  padding: 1.25rem 0 2.75rem;
+}
+
+.section-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.15rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  scroll-margin-top: 3.4rem;
+  animation: fade-up 0.4s ease both;
+}
+
+.section-panel + .section-panel {
+  margin-top: 1.15rem;
+}
+
+.handoff-panel {
+  border-color: var(--border-strong);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-head h2 {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.section-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.handoff-grid,
+.compare-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.handoff-box,
+.compare-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.8rem 0.95rem;
+}
+
+.handoff-box h3,
+.compare-box h3 {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--cyan);
+  margin-bottom: 0.5rem;
+}
+
+.handoff-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.handoff-list li {
+  font-size: 0.88rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.handoff-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+}
+
+.kpi-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.78rem 0.9rem;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.kpi-card strong {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--mono);
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.badge-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge-high {
+  color: var(--high-text);
+  background: var(--high-bg);
+  border: 1px solid var(--high);
+  box-shadow: 0 0 12px rgba(255, 77, 109, 0.38);
+  animation: pulse-high 2.1s infinite ease-in-out;
+}
+
+.badge-medium {
+  color: var(--medium-text);
+  background: var(--medium-bg);
+  border: 1px solid var(--medium);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.24);
+}
+
+.badge-routine {
+  color: var(--routine-text);
+  background: var(--routine-bg);
+  border: 1px solid var(--routine);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.2);
+}
+
+.badge-dismissed {
+  color: var(--dismissed-text);
+  background: var(--dismissed-bg);
+  border: 1px solid var(--dismissed);
+}
+
+.tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: help;
+}
+
+.tip:hover::after,
+.tip:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  width: min(260px, 72vw);
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  z-index: 60;
+  pointer-events: none;
+}
+
+.top3-list,
+.cards-stack,
+.timeline-grid,
+.unusual-grid {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.top3-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.top3-item:hover {
+  transform: translateX(3px);
+  background: var(--panel-hover);
+  border-color: var(--cyan);
+}
+
+.top3-meta {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--cyan);
+}
+
+.top3-why {
+  font-size: 0.9rem;
+  margin-top: 0.15rem;
+}
+
+.top3-jump {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--teal);
+  white-space: nowrap;
+}
+
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  margin-bottom: 0.95rem;
+  padding: 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.filter-group,
+.bulk-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.search-input,
+.sort-select {
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.search-input {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.alert-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--cyan);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.alert-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+.alert-card.priority-high {
+  border-left-color: var(--high);
+}
+
+.alert-card.priority-medium {
+  border-left-color: var(--medium);
+}
+
+.alert-card.priority-routine {
+  border-left-color: var(--routine);
+}
+
+.alert-card.is-dismissed {
+  border-left-color: var(--dismissed);
+}
+
+.alert-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.alert-summary::-webkit-details-marker {
+  display: none;
+}
+
+.alert-summary::after {
+  content: "▸ Details";
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--cyan);
+}
+
+.alert-details[open] > .alert-summary::after {
+  content: "▾ Collapse";
+}
+
+.alert-body {
+  padding: 0 1rem 0.95rem;
+  border-top: 1px solid var(--border);
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 0.77rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--border);
+  color: var(--cyan);
+}
+
+.host-tag {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text-strong);
+}
+
+.time-tag {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.alert-why {
+  margin: 0.75rem 0 0.45rem;
+  font-size: 0.95rem;
+  color: var(--text-strong);
+}
+
+.helper-note {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+.alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.evidence-details {
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.evidence-details summary {
+  cursor: pointer;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  list-style-position: inside;
+}
+
+.evidence-body {
+  margin-top: 0.45rem;
+  display: grid;
+  gap: 0.28rem;
+  font-family: var(--mono);
+  font-size: 0.81rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.dismiss-note {
+  margin: 0.55rem 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.45rem;
+  background: var(--dismissed-bg);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.timeline-card,
+.unusual-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  padding: 0.9rem 1rem;
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+  margin-bottom: 0.6rem;
+}
+
+.timeline-scroll {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--svg-bg);
+}
+
+.timeline-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+
+.quality-bar {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--dismissed-bg);
+  overflow: hidden;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.quality-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--cyan));
+}
+
+.warnings-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  font-family: var(--mono);
+  font-size: 0.83rem;
+}
+
+.status-ok {
+  color: var(--routine);
+  font-family: var(--mono);
+  font-size: 0.88rem;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 0.4rem 0;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+.tip:focus-visible,
+.timeline-scroll:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-high {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 77, 109, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 77, 109, 0.78);
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar-right {
+    align-items: flex-start;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .handoff-grid,
+  .compare-cols {
+    grid-template-columns: 1fr;
+  }
+  .top3-item {
+    grid-template-columns: 1fr;
+  }
+  .alert-summary::after {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  :root, [data-theme="dark"], [data-theme="light"] {
+    --bg: #fff;
+    --bg-elevated: #fff;
+    --panel: #fff;
+    --text: #111;
+    --text-strong: #000;
+    --muted: #333;
+    --border: #999;
+    --border-strong: #444;
+    --cyan: #000;
+    --teal: #000;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 11pt;
+  }
+  .sticky-nav,
+  .controls-bar,
+  .theme-toggle,
+  .copy-btn,
+  .tip {
+    display: none !important;
+  }
+  .section-panel,
+  .handoff-box,
+  .alert-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  #handoff {
+    page-break-after: always;
+    break-after: page;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="inner topbar-row">
+<div>
+<div class="eyebrow">Campus SOC Shift Handoff</div>
+<h1>Network Watch</h1>
+<p class="verdict">1 High, 1 Medium need attention</p>
+</div>
+<div class="topbar-right">
+<button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">Light theme</button>
+<p class="meta-line">Export: flows.csv · Generated: 2026-12-11 04:56:54 UTC</p>
+<p class="meta-line">Window: 2026-12-17 00:00:17 to 2026-12-17 23:59:59 UTC</p>
+</div>
+</div>
+</header>
+<nav class="sticky-nav" aria-label="Report sections">
+<div class="inner nav-links">
+<a href="#handoff">Handoff</a>
+<a href="#investigate">Investigate</a>
+<a href="#alerts">Alerts</a>
+<a href="#dismissed">Dismissed</a>
+<a href="#timelines">Timelines</a>
+<a href="#unusual">Unusual for this host</a>
+<a href="#quality">Data quality</a>
+</div>
+</nav>
+<main class="inner">
+<section id="handoff" class="section-panel handoff-panel"><div class="section-head"><h2>Shift handoff</h2><span class="section-sub">One-page briefing for the incoming analyst</span></div><div class="handoff-grid"><div class="handoff-box"><h3>Open cases (2)</h3><ul class="handoff-list"><li><span class="badge-wrap"><span class="badge badge-high"><span aria-hidden="true">▲</span> High</span></span> <strong>10.42.11.96</strong> (Large outbound flow, 2026-12-17 18:41:00 UTC) — 10.42.11.96 sent 287.0 MiB to unknown destination 192.0.2.173 on TCP/443 on 2026-12-17 at 18:41:00 UTC, matching none of desk-notes expected work (Evening backup).</li><li><span class="badge-wrap"><span class="badge badge-medium"><span aria-hidden="true">◆</span> Medium</span></span> <strong>10.42.11.68</strong> (Port activity, 2026-12-17 09:00:00 to 12:48:00 UTC) — 10.42.11.68 contacted 13 distinct TCP ports on 10.42.4.9 on 2026-12-17 from 09:00:00 to 12:48:00 UTC (over 3h 48m, ~19 min apart), exceeding the 12-port scan rule with no match in desk-notes expected work (Evening backup).</li></ul></div><div class="handoff-box"><h3>Dismissed items (1)</h3><ul class="handoff-list"><li><span class="badge badge-dismissed"><span aria-hidden="true">○</span> Dismissed</span> <strong>10.42.8.17</strong> (Large outbound flow, 2026-12-17 21:17:00 UTC) — by <strong>Evening Desk</strong> (2026-12-11T04:25:17Z): Confirmed scheduled evening backup to 198.51.100.40 within 21:00-22:00 UTC and 300-600 MiB</li></ul></div><div class="handoff-box"><h3>Routine work confirmed (0)</h3><p class="empty">No open routine alerts remaining (see Dismissed items).</p></div><div class="handoff-box"><h3>Data quality note</h3><p>Read <strong>20,000</strong> of <strong>20,000</strong> flow records across <strong>437</strong> campus hosts; <strong>0</strong> row warning(s).</p></div></div></section>
+<section id="investigate" class="section-panel"><div class="section-head"><h2>1. Investigate first</h2><span class="section-sub">Open counts by priority and top 3 items to open first</span></div><div class="kpi-grid"><div class="kpi-card"><div class="kpi-label"><span>High priority</span><span class="badge-wrap"><span class="badge badge-high"><span aria-hidden="true">▲</span> High</span><span class="tip" tabindex="0" data-tip="High priority: unexplained large outbound transfer, deviation from expected work, or port scan &gt;= 2x limit." aria-label="High priority: unexplained large outbound transfer, deviation from expected work, or port scan &gt;= 2x limit.">?</span></span></div><strong>1</strong></div><div class="kpi-card"><div class="kpi-label"><span>Medium priority</span><span class="badge-wrap"><span class="badge badge-medium"><span aria-hidden="true">◆</span> Medium</span><span class="tip" tabindex="0" data-tip="Medium priority: port scan activity above limit but below 2x limit. Review host activity during shift." aria-label="Medium priority: port scan activity above limit but below 2x limit. Review host activity during shift.">?</span></span></div><strong>1</strong></div><div class="kpi-card"><div class="kpi-label"><span>Routine priority</span><span class="badge-wrap"><span class="badge badge-routine"><span aria-hidden="true">✓</span> Routine</span><span class="tip" tabindex="0" data-tip="Routine: matches scheduled expected work in campus desk notes." aria-label="Routine: matches scheduled expected work in campus desk notes.">?</span></span></div><strong>0</strong></div><div class="kpi-card"><div class="kpi-label"><span>Dismissed</span><span class="badge badge-dismissed"><span aria-hidden="true">○</span> Closed</span></div><strong>1</strong></div></div><div class="top3-list"><a class="top3-item" href="#alert-1"><span class="badge-wrap"><span class="badge badge-high"><span aria-hidden="true">▲</span> High</span></span><div><div class="top3-meta">10.42.11.96 · Large outbound flow · 2026-12-17 18:41:00 UTC</div><div class="top3-why">10.42.11.96 sent 287.0 MiB to unknown destination 192.0.2.173 on TCP/443 on 2026-12-17 at 18:41:00 UTC, matching none of desk-notes expected work (Evening backup).</div></div><span class="top3-jump">Open card #1 →</span></a><a class="top3-item" href="#alert-2"><span class="badge-wrap"><span class="badge badge-medium"><span aria-hidden="true">◆</span> Medium</span></span><div><div class="top3-meta">10.42.11.68 · Port activity · 2026-12-17 09:00:00 to 12:48:00 UTC</div><div class="top3-why">10.42.11.68 contacted 13 distinct TCP ports on 10.42.4.9 on 2026-12-17 from 09:00:00 to 12:48:00 UTC (over 3h 48m, ~19 min apart), exceeding the 12-port scan rule with no match in desk-notes expected work (Evening backup).</div></div><span class="top3-jump">Open card #2 →</span></a></div></section>
+<section id="alerts" class="section-panel"><div class="section-head"><h2>2. Alert cards</h2><span class="section-sub">High alerts open by default; Medium and Routine start collapsed</span></div><div class="controls-bar" role="region" aria-label="Alert filters and sorting"><div class="filter-group"><button type="button" class="btn filter-btn is-active" data-filter="all" aria-pressed="true">All (3)</button><button type="button" class="btn filter-btn" data-filter="High" aria-pressed="false">High (1)</button><button type="button" class="btn filter-btn" data-filter="Medium" aria-pressed="false">Medium (1)</button><button type="button" class="btn filter-btn" data-filter="Routine" aria-pressed="false">Routine (0)</button><button type="button" class="btn filter-btn" data-filter="dismissed" aria-pressed="false">Dismissed (1)</button></div><input id="alert-search" class="search-input" type="search" placeholder="Search host, IP, port, or line..." aria-label="Search alerts"><select id="alert-sort" class="sort-select" aria-label="Sort alerts"><option value="priority">Sort: Priority (High first)</option><option value="time-desc">Sort: Time (newest first)</option><option value="time-asc">Sort: Time (oldest first)</option></select><div class="bulk-group"><button type="button" class="btn" id="expand-all">Expand all</button><button type="button" class="btn" id="collapse-all">Collapse all</button></div></div><div id="open-cards" class="cards-stack"><article id="alert-1" class="alert-card priority-high" data-state="open" data-priority="High" data-rank="0" data-time="1797532860" data-order="1" data-search="high large outbound flow unexplained 10.42.11.96 287.0 mib to 192.0.2.173 on tcp/443 10.42.11.96 sent 287.0 mib to unknown destination 192.0.2.173 on tcp/443 on 2026-12-17 at 18:41:00 utc, matching none of desk-notes expected work (evening backup). none (no expected_work match) 17066  "><details class="alert-details" open><summary class="alert-summary"><span class="badge-wrap"><span class="badge badge-high"><span aria-hidden="true">▲</span> High</span><span class="tip" tabindex="0" data-tip="High priority: unexplained large outbound transfer, deviation from expected work, or port scan &gt;= 2x limit." aria-label="High priority: unexplained large outbound transfer, deviation from expected work, or port scan &gt;= 2x limit.">?</span></span><span class="chip">Large outbound flow</span><span class="chip">Unexplained</span><span class="host-tag">10.42.11.96</span><span class="time-tag">2026-12-17 18:41:00 UTC</span></summary><div class="alert-body"><p class="alert-why">10.42.11.96 sent 287.0 MiB to unknown destination 192.0.2.173 on TCP/443 on 2026-12-17 at 18:41:00 UTC, matching none of desk-notes expected work (Evening backup).</p><p class="helper-note">Unexplained: activity did not match any expected work rule in desk notes.</p><div class="alert-actions"><button type="button" class="btn copy-btn" data-copy="High | 10.42.11.96 | 2026-12-17 18:41:00 UTC
+10.42.11.96 sent 287.0 MiB to unknown destination 192.0.2.173 on TCP/443 on 2026-12-17 at 18:41:00 UTC, matching none of desk-notes expected work (Evening backup).
+Evidence CSV line(s): 17066">Copy summary</button></div><details class="evidence-details"><summary>Evidence (1 CSV line(s))</summary><div class="evidence-body"><div>Matched rule: None (no expected_work match)</div><div>Detail: 287.0 MiB to 192.0.2.173 on TCP/443</div><div>CSV line(s): 17066</div></div></details></div></details></article><article id="alert-2" class="alert-card priority-medium" data-state="open" data-priority="Medium" data-rank="1" data-time="1797498000" data-order="2" data-search="medium port activity unexplained 10.42.11.68 13 distinct ports on 10.42.4.9 over 3h 48m, one new port every ~19 min 10.42.11.68 contacted 13 distinct tcp ports on 10.42.4.9 on 2026-12-17 from 09:00:00 to 12:48:00 utc (over 3h 48m, ~19 min apart), exceeding the 12-port scan rule with no match in desk-notes expected work (evening backup). none (no expected_work match) 4795, 5190, 5577, 5992, 6407, 6771, 7151, 7535, 7959, 8387, 8799, 9224, 9589  "><details class="alert-details"><summary class="alert-summary"><span class="badge-wrap"><span class="badge badge-medium"><span aria-hidden="true">◆</span> Medium</span><span class="tip" tabindex="0" data-tip="Medium priority: port scan activity above limit but below 2x limit. Review host activity during shift." aria-label="Medium priority: port scan activity above limit but below 2x limit. Review host activity during shift.">?</span></span><span class="chip">Port activity</span><span class="chip">Unexplained</span><span class="host-tag">10.42.11.68</span><span class="time-tag">2026-12-17 09:00:00 to 12:48:00 UTC</span></summary><div class="alert-body"><p class="alert-why">10.42.11.68 contacted 13 distinct TCP ports on 10.42.4.9 on 2026-12-17 from 09:00:00 to 12:48:00 UTC (over 3h 48m, ~19 min apart), exceeding the 12-port scan rule with no match in desk-notes expected work (Evening backup).</p><p class="helper-note">Unexplained: activity did not match any expected work rule in desk notes.</p><div class="alert-actions"><button type="button" class="btn copy-btn" data-copy="Medium | 10.42.11.68 | 2026-12-17 09:00:00 to 12:48:00 UTC
+10.42.11.68 contacted 13 distinct TCP ports on 10.42.4.9 on 2026-12-17 from 09:00:00 to 12:48:00 UTC (over 3h 48m, ~19 min apart), exceeding the 12-port scan rule with no match in desk-notes expected work (Evening backup).
+Evidence CSV line(s): 4795, 5190, 5577, 5992, 6407, 6771, 7151, 7535, 7959, 8387, 8799, 9224, 9589">Copy summary</button></div><details class="evidence-details"><summary>Evidence (13 CSV line(s))</summary><div class="evidence-body"><div>Matched rule: None (no expected_work match)</div><div>Detail: 13 distinct ports on 10.42.4.9 over 3h 48m, one new port every ~19 min</div><div>CSV line(s): 4795, 5190, 5577, 5992, 6407, 6771, 7151, 7535, 7959, 8387, 8799, 9224, 9589</div></div></details></div></details></article></div><p id="open-empty" class="empty is-hidden">No open alerts match this filter.</p></section>
+<section id="dismissed" class="section-panel"><div class="section-head"><h2>Dismissed</h2><span class="section-sub">1 dismissed alert(s) retained with handoff notes</span></div><div id="dismissed-cards" class="cards-stack"><article id="dismissed-1" class="alert-card priority-routine is-dismissed" data-state="dismissed" data-priority="Routine" data-rank="2" data-time="1797542220" data-order="1" data-search="routine large outbound flow routine 10.42.8.17 488.0 mib to 198.51.100.40 on tcp/443 (matches evening backup) 10.42.8.17 sent 488.0 mib to 198.51.100.40 on tcp/443 on 2026-12-17 at 21:17:00 utc, matching the &#x27;evening backup&#x27; rule in desk notes. evening backup 18621 evening desk confirmed scheduled evening backup to 198.51.100.40 within 21:00-22:00 utc and 300-600 mib"><details class="alert-details"><summary class="alert-summary"><span class="badge-wrap"><span class="badge badge-routine"><span aria-hidden="true">✓</span> Routine</span><span class="tip" tabindex="0" data-tip="Routine: matches scheduled expected work in campus desk notes." aria-label="Routine: matches scheduled expected work in campus desk notes.">?</span></span><span class="badge badge-dismissed"><span aria-hidden="true">○</span> Dismissed</span><span class="chip">Large outbound flow</span><span class="chip">Routine</span><span class="host-tag">10.42.8.17</span><span class="time-tag">2026-12-17 21:17:00 UTC</span></summary><div class="alert-body"><p class="alert-why">10.42.8.17 sent 488.0 MiB to 198.51.100.40 on TCP/443 on 2026-12-17 at 21:17:00 UTC, matching the &#x27;Evening backup&#x27; rule in desk notes.</p><p class="helper-note">Routine: matches scheduled work in campus desk notes.</p><div class="dismiss-note">Dismissed by <strong>Evening Desk</strong> at 2026-12-11T04:25:17Z: Confirmed scheduled evening backup to 198.51.100.40 within 21:00-22:00 UTC and 300-600 MiB</div><div class="alert-actions"><button type="button" class="btn copy-btn" data-copy="Routine | 10.42.8.17 | 2026-12-17 21:17:00 UTC
+10.42.8.17 sent 488.0 MiB to 198.51.100.40 on TCP/443 on 2026-12-17 at 21:17:00 UTC, matching the &#x27;Evening backup&#x27; rule in desk notes.
+Evidence CSV line(s): 18621">Copy summary</button></div><details class="evidence-details"><summary>Evidence (1 CSV line(s))</summary><div class="evidence-body"><div>Matched rule: Evening backup</div><div>Detail: 488.0 MiB to 198.51.100.40 on TCP/443 (matches Evening backup)</div><div>CSV line(s): 18621</div></div></details></div></details></article></div><p id="dismissed-empty" class="empty is-hidden">No dismissed alerts in this export.</p></section>
+<section id="timelines" class="section-panel"><div class="section-head"><h2>3. Host timeline</h2><span class="section-sub">Daily UTC flow timelines for open High and Medium hosts (hover points for details)</span></div><div class="timeline-grid"><div class="timeline-card"><div class="timeline-head"><div><span class="badge-wrap"><span class="badge badge-high"><span aria-hidden="true">▲</span> High</span></span> <span class="host-tag">10.42.11.96</span></div><span class="meta-line">1 flow(s) in export · 1 alert flow(s) highlighted</span></div><div class="timeline-scroll" role="region" tabindex="0" aria-label="Timeline of flows for 10.42.11.96"><svg class="timeline-svg" viewBox="0 0 820 140" role="img" aria-label="Timeline of flows for 10.42.11.96"><line x1="44.0" y1="18" x2="44.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="44.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">00:00</text><line x1="232.0" y1="18" x2="232.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="232.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">06:00</text><line x1="420.0" y1="18" x2="420.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="420.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">12:00</text><line x1="608.0" y1="18" x2="608.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="608.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">18:00</text><line x1="796.0" y1="18" x2="796.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="796.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">00:00</text><line x1="44" y1="88" x2="796" y2="88" stroke="var(--svg-axis)" /><circle cx="629.4" cy="37.1" r="9" fill="#ff4d6d" fill-opacity="0.22" /><circle cx="629.4" cy="37.1" r="5" fill="#ff4d6d" stroke="#fff" stroke-width="1.2"><title>2026-12-17 18:41:00 UTC -&gt; 192.0.2.173 TCP/443 (287.0 MiB, line 17066)</title></circle></svg></div><div class="legend"><span><span class="legend-dot" style="background:var(--cyan)"></span>Other host flows</span><span><span class="legend-dot" style="background:#ff4d6d"></span>Alert flows (High)</span></div></div><div class="timeline-card"><div class="timeline-head"><div><span class="badge-wrap"><span class="badge badge-medium"><span aria-hidden="true">◆</span> Medium</span></span> <span class="host-tag">10.42.11.68</span></div><span class="meta-line">13 flow(s) in export · 13 alert flow(s) highlighted</span></div><div class="timeline-scroll" role="region" tabindex="0" aria-label="Timeline of flows for 10.42.11.68"><svg class="timeline-svg" viewBox="0 0 820 140" role="img" aria-label="Timeline of flows for 10.42.11.68"><line x1="44.0" y1="18" x2="44.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="44.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">00:00</text><line x1="232.0" y1="18" x2="232.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="232.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">06:00</text><line x1="420.0" y1="18" x2="420.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="420.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">12:00</text><line x1="608.0" y1="18" x2="608.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="608.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">18:00</text><line x1="796.0" y1="18" x2="796.0" y2="104" stroke="var(--svg-grid)" stroke-dasharray="3 3" /><text x="796.0" y="124" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="monospace">00:00</text><rect x="326.0" y="22" width="119.1" height="78" rx="4" fill="#fbbf24" fill-opacity="0.14" stroke="#fbbf24" stroke-opacity="0.4" /><line x1="44" y1="88" x2="796" y2="88" stroke="var(--svg-axis)" /><circle cx="326.0" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="326.0" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 09:00:00 UTC -&gt; 10.42.4.9 TCP/25 (148 B, line 4795)</title></circle><circle cx="335.9" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="335.9" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 09:19:00 UTC -&gt; 10.42.4.9 TCP/79 (148 B, line 5190)</title></circle><circle cx="345.8" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="345.8" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 09:38:00 UTC -&gt; 10.42.4.9 TCP/111 (148 B, line 5577)</title></circle><circle cx="355.8" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="355.8" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 09:57:00 UTC -&gt; 10.42.4.9 TCP/119 (148 B, line 5992)</title></circle><circle cx="365.7" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="365.7" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 10:16:00 UTC -&gt; 10.42.4.9 TCP/135 (148 B, line 6407)</title></circle><circle cx="375.6" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="375.6" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 10:35:00 UTC -&gt; 10.42.4.9 TCP/139 (148 B, line 6771)</title></circle><circle cx="385.5" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="385.5" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 10:54:00 UTC -&gt; 10.42.4.9 TCP/389 (148 B, line 7151)</title></circle><circle cx="395.5" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="395.5" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 11:13:00 UTC -&gt; 10.42.4.9 TCP/445 (148 B, line 7535)</title></circle><circle cx="405.4" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="405.4" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 11:32:00 UTC -&gt; 10.42.4.9 TCP/465 (148 B, line 7959)</title></circle><circle cx="415.3" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="415.3" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 11:51:00 UTC -&gt; 10.42.4.9 TCP/514 (148 B, line 8387)</title></circle><circle cx="425.2" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="425.2" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 12:10:00 UTC -&gt; 10.42.4.9 TCP/587 (148 B, line 8799)</title></circle><circle cx="435.1" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="435.1" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 12:29:00 UTC -&gt; 10.42.4.9 TCP/636 (148 B, line 9224)</title></circle><circle cx="445.1" cy="75.0" r="9" fill="#fbbf24" fill-opacity="0.22" /><circle cx="445.1" cy="75.0" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"><title>2026-12-17 12:48:00 UTC -&gt; 10.42.4.9 TCP/993 (148 B, line 9589)</title></circle></svg></div><div class="legend"><span><span class="legend-dot" style="background:var(--cyan)"></span>Other host flows</span><span><span class="legend-dot" style="background:#fbbf24"></span>Alert flows (Medium)</span></div></div></div></section>
+<section id="unusual" class="section-panel"><div class="section-head"><h2>4. Unusual for this host</h2><span class="section-sub">Alert activity compared with each host’s median bytes and usual ports</span></div><div class="unusual-grid"><div class="unusual-card"><div class="timeline-head"><div><span class="badge-wrap"><span class="badge badge-high"><span aria-hidden="true">▲</span> High</span></span> <span class="host-tag">10.42.11.96</span> <span class="chip">Large outbound flow</span></div><span class="meta-line">Only 1 flow recorded for this host in this export</span></div><div class="compare-cols"><div class="compare-box"><h3>Alert activity</h3><p>287.0 MiB on TCP/443 to 192.0.2.173</p></div><div class="compare-box"><h3>Host baseline in export</h3><p>Median bytes: <strong>287.0 MiB</strong><br>Usual ports: TCP/443 (1x)</p></div></div></div><div class="unusual-card"><div class="timeline-head"><div><span class="badge-wrap"><span class="badge badge-medium"><span aria-hidden="true">◆</span> Medium</span></span> <span class="host-tag">10.42.11.68</span> <span class="chip">Port activity</span></div><span class="meta-line">13 total flows; 13 distinct ports</span></div><div class="compare-cols"><div class="compare-box"><h3>Alert activity</h3><p>13 distinct ports (148 B median probe size) across 13 host flows</p></div><div class="compare-box"><h3>Host baseline in export</h3><p>Median bytes: <strong>148 B</strong><br>Usual ports: TCP/25 (1x), TCP/79 (1x), TCP/111 (1x), TCP/119 (1x), TCP/135 (1x)</p></div></div></div></div></section>
+<section id="quality" class="section-panel"><div class="section-head"><h2>5. Data quality</h2><span class="section-sub">2026-12-17 00:00:17 to 2026-12-17 23:59:59 UTC</span></div><div class="kpi-grid"><div class="kpi-card"><div class="kpi-label"><span>Rows read</span></div><strong>20,000 / 20,000</strong></div><div class="kpi-card"><div class="kpi-label"><span>Parse rate</span></div><strong>100.0%</strong></div><div class="kpi-card"><div class="kpi-label"><span>Dropped rows</span></div><strong>0</strong></div><div class="kpi-card"><div class="kpi-label"><span>Source hosts</span></div><strong>437</strong></div></div><div class="quality-bar" aria-hidden="true"><div class="quality-fill" style="width:100.0%"></div></div><p class="status-ok">0 row warnings — all flow records parsed cleanly.</p></section>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("theme-toggle");
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    if (themeBtn) {
+      themeBtn.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+      themeBtn.setAttribute("aria-pressed", String(theme === "light"));
+    }
+    try { localStorage.setItem("nw-theme", theme); } catch (e) {}
+  }
+  try {
+    var saved = localStorage.getItem("nw-theme");
+    if (saved === "light" || saved === "dark") applyTheme(saved);
+  } catch (e) {}
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      applyTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light");
+    });
+  }
+
+  var activeFilter = "all";
+  var searchInput = document.getElementById("alert-search");
+  var sortSelect = document.getElementById("alert-sort");
+  var filterBtns = document.querySelectorAll(".filter-btn");
+  var openContainer = document.getElementById("open-cards");
+  var dismissedContainer = document.getElementById("dismissed-cards");
+  var openEmpty = document.getElementById("open-empty");
+  var dismissedEmpty = document.getElementById("dismissed-empty");
+
+  function sortContainer(container, mode) {
+    if (!container) return;
+    var items = Array.prototype.slice.call(container.querySelectorAll(".alert-card"));
+    items.sort(function (a, b) {
+      if (mode === "time-desc") return Number(b.dataset.time) - Number(a.dataset.time);
+      if (mode === "time-asc") return Number(a.dataset.time) - Number(b.dataset.time);
+      var r = Number(a.dataset.rank) - Number(b.dataset.rank);
+      return r !== 0 ? r : Number(a.dataset.order) - Number(b.dataset.order);
+    });
+    items.forEach(function (el) { container.appendChild(el); });
+  }
+
+  function updateVisibility() {
+    var q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+    var openCount = 0;
+    var dismissedCount = 0;
+    document.querySelectorAll(".alert-card").forEach(function (card) {
+      var st = card.dataset.state;
+      var pr = card.dataset.priority;
+      var matchesFilter =
+        activeFilter === "all" ||
+        (activeFilter === "dismissed" && st === "dismissed") ||
+        (st === "open" && pr === activeFilter);
+      var matchesQuery = !q || (card.dataset.search || "").indexOf(q) !== -1;
+      var show = matchesFilter && matchesQuery;
+      card.classList.toggle("is-hidden", !show);
+      if (show) {
+        if (st === "open") openCount += 1;
+        else dismissedCount += 1;
+      }
+    });
+    if (openEmpty) {
+      if (activeFilter === "dismissed") {
+        openEmpty.textContent = "Showing dismissed alerts below.";
+      } else if (activeFilter !== "all" && !q) {
+        openEmpty.textContent = "No " + activeFilter + " alerts in this export.";
+      } else {
+        openEmpty.textContent = "No open alerts match this filter.";
+      }
+      openEmpty.classList.toggle("is-hidden", openCount > 0);
+    }
+    if (dismissedEmpty) {
+      dismissedEmpty.textContent = q ? "No dismissed alerts match this search." : "No dismissed alerts in this export.";
+      dismissedEmpty.classList.toggle("is-hidden", dismissedCount > 0 || (activeFilter !== "all" && activeFilter !== "dismissed"));
+    }
+  }
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeFilter = btn.dataset.filter || "all";
+      filterBtns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      updateVisibility();
+    });
+  });
+
+  if (searchInput) searchInput.addEventListener("input", updateVisibility);
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      sortContainer(openContainer, sortSelect.value);
+      sortContainer(dismissedContainer, sortSelect.value);
+    });
+  }
+
+  var expandBtn = document.getElementById("expand-all");
+  var collapseBtn = document.getElementById("collapse-all");
+  function setAllOpen(state) {
+    document.querySelectorAll(".alert-card:not(.is-hidden) .alert-details").forEach(function (d) {
+      d.open = state;
+    });
+  }
+  if (expandBtn) expandBtn.addEventListener("click", function () { setAllOpen(true); });
+  if (collapseBtn) collapseBtn.addEventListener("click", function () { setAllOpen(false); });
+
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.dataset.copy || "";
+      function done() {
+        var orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = orig; }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {
+          fallbackCopy(text, done);
+        });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+})();
+</script>
+</body>
+</html>

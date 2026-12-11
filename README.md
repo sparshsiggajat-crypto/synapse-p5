@@ -5,7 +5,27 @@ Read [START-HERE.md](START-HERE.md) for a five-minute shift walkthrough and
 
 Network Watch reads a simulated firewall flow export offline, surfaces port
 scans and large outbound flows with plain-English handoff context, and writes a
-single-file dark SOC HTML report to `out/network.html`.
+single-file offline SOC HTML report.
+
+## Quick start
+
+Run with Python 3.10 or newer:
+
+```sh
+python watch.py --open
+```
+
+On Windows, you can also double-click `run.bat` (or run `run.bat` from a
+terminal) to generate `out/network.html` and open it in your default browser.
+
+## Live demo
+
+- [Live demo (GitHub Pages)](https://<your-username>.github.io/<your-repo>/) *(replace with your published Pages URL)*
+
+## Screenshot
+
+> ![Network Watch SOC report screenshot](docs/screenshot.png)
+> *(Add a screenshot of `out/network.html` or `docs/index.html` at `docs/screenshot.png`)*
 
 ## What changed
 
@@ -24,22 +44,16 @@ single-file dark SOC HTML report to `out/network.html`.
   sorts alerts by priority then time.
 - **Offline SOC report & shift handoff (`report.py`, `report.css`, `notes.py`)**:
   Generates a standalone HTML report with **Shift handoff**, **Investigate
-  first**, **Alert cards**, **Dismissed** (backed by `notes.json`), inline SVG
-  **Host timeline**, **Unusual for this host** baselines, and **Data quality**.
+  first**, interactive filters/search/sort, **Alert cards**, **Dismissed**
+  (backed by `notes.json`), inline SVG **Host timeline**, **Unusual for this
+  host** baselines, light/dark theme toggle, and **Data quality**.
 
-## Usage
+## CLI options
 
-Run with Python 3.10 or newer:
-
-```sh
-python watch.py
-```
-
-### Options
-
-- `csv`: Flow export path (defaults to `data/flows.csv`).
+- `--input PATH` (or positional `csv`): Flow export CSV path (defaults to `data/flows.csv`).
+- `--out PATH` (`--output PATH`): HTML report path (defaults to `out/network.html`).
+- `--open`: Open the finished report in the default browser.
 - `--config PATH`: JSON config path (defaults to `config.json` next to `watch.py`).
-- `--output PATH`: HTML report output path (defaults to `out/network.html`).
 - `--kind KIND`: Filter alerts by `Port activity` or `Large outbound flow`.
 - `--host IP`: Filter alerts for one source IP address.
 - `--limit N`: Maximum open alerts shown in terminal output (default `30`).
@@ -48,6 +62,16 @@ python watch.py
 - `--summary`: Print a plain-text incident summary for the department office.
 
 Use `--help` for full terminal options. The supplied flow records are simulated.
+
+## Publishing to GitHub Pages
+
+Pushing to `main` triggers `.github/workflows/pages.yml`, which runs:
+
+```sh
+python watch.py --out docs/index.html
+```
+
+and deploys `docs/` to GitHub Pages.
 
 ## Running tests
 
