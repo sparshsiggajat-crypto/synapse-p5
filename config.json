@@ -1,0 +1,18 @@
+{
+  "upload_limit_mib": 100,
+  "port_limit": 12,
+  "scan_window_hours": 6,
+  "campus_network": "10.42.0.0/16",
+  "expected_work": [
+    {
+      "name": "Evening backup",
+      "src": "10.42.8.17",
+      "dst": "198.51.100.40",
+      "protocol": "TCP",
+      "port": 443,
+      "window": "21:00-22:00 UTC",
+      "min_mib": 300,
+      "max_mib": 600
+    }
+  ]
+}

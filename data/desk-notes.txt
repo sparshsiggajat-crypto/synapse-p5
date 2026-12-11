@@ -1,0 +1,9 @@
+Campus clients use 10.42.0.0/16. The outside addresses in the exercise
+are documentation addresses.
+
+The evening backup starts between 21:00 and 22:00 UTC on 10.42.8.17.
+The destination is 198.51.100.40 on TCP 443. A normal job sends
+300 to 600 MiB. Check changes to the destination or schedule.
+
+Both exporters record UTC. One uses a space between date and time, the
+other uses an ISO UTC timestamp. Duration is in seconds.
