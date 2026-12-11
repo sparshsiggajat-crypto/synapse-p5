@@ -85,5 +85,34 @@ Test fixtures in `tests/` cover backup destination deviations
 (`backup_new_dest.csv`), fast and slow scans (`scans.csv`), malformed/mixed rows
 (`messy.csv`), and normal traffic (`clean.csv`).
 
+## Scenarios
+
+Use `simulate.py` to generate synthetic 2,000-row exports and verify detection:
+
+```sh
+python simulate.py --list
+python simulate.py --scenario exfil --out tests/sim_exfil.csv --run
+python simulate.py --all
+```
+
+| Scenario | Description | Expected result |
+| --- | --- | --- |
+| `backup_ok` | Backup matching `config.json` schedule | `Routine` |
+| `backup_new_dest` | Backup to a different destination | `High`, `Deviation` (`dst` differs) |
+| `backup_wrong_time` | Backup at `03:10` UTC | `High`, `Deviation` (`window` differs) |
+| `backup_wrong_size` | Backup at `900 MiB` | `High`, `Deviation` (`size` differs) |
+| `exfil` | One `300 MiB` upload to unknown IP | `High`, `Unexplained` |
+| `slow_scan` | 13 ports over 4 hours | `Medium`, `Port activity` |
+| `fast_scan` | 20 ports in 5 minutes | `Medium`, `Port activity` |
+| `just_under` | 11 ports (limit 12) | No scan alert |
+| `split_upload` | Ten `40 MiB` flows (`400 MiB` total) | Known gap (`XFAIL`) |
+| `messy` | Mixed timestamps, bad port, negative bytes, wrong columns | Row warnings, no crash |
+| `clean` | Normal campus traffic only | No `High` alerts |
+
+**Known limitation (`split_upload`)**: `rules.py` evaluates `upload_limit_mib`
+(`100 MiB`) per individual flow record rather than aggregating outbound bytes per
+`(src, dst)` over a time window, so ten `40 MiB` transfers (`400 MiB` total) do
+not trigger a `Large outbound flow` alert yet.
+
 See [desk notes](data/desk-notes.txt) for the campus layout and scheduled
 work, and [DEVLOG.md](DEVLOG.md) for development notes.

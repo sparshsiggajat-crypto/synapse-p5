@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Watch — Scenario Lab</title>
+<style>* {
+  box-sizing: border-box;
+}
+
+:root,
+[data-theme="dark"] {
+  --bg: #070b14;
+  --surface-1: #0d1424;
+  --surface-2: #121c33;
+  --surface-3: #182542;
+  --border: rgba(34, 211, 238, 0.2);
+  --border-strong: rgba(34, 211, 238, 0.5);
+  --text: #e6effa;
+  --text-strong: #ffffff;
+  --muted: #93a8c4;
+  --accent: #22d3ee;
+  --teal: #2dd4bf;
+  --high: #ff4d6d;
+  --high-bg: rgba(255, 77, 109, 0.18);
+  --high-text: #ffe2e8;
+  --medium: #fbbf24;
+  --medium-bg: rgba(251, 191, 36, 0.16);
+  --medium-text: #fef3c7;
+  --routine: #34d399;
+  --routine-bg: rgba(52, 211, 153, 0.16);
+  --routine-text: #d1fae5;
+  --dismissed: #94a3b8;
+  --dismissed-bg: rgba(148, 163, 184, 0.18);
+  --dismissed-text: #e2e8f0;
+  --chart-bg: #09101e;
+  --chart-grid: #1c2c4a;
+  --chart-axis: #36527d;
+  --shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  color-scheme: dark;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface-1: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #eef6ff;
+  --border: #cbd5e1;
+  --border-strong: #0891b2;
+  --text: #0f172a;
+  --text-strong: #020617;
+  --muted: #475569;
+  --accent: #0e7490;
+  --teal: #0f766e;
+  --high: #be123c;
+  --high-bg: #ffe4e6;
+  --high-text: #881337;
+  --medium: #b45309;
+  --medium-bg: #fef3c7;
+  --medium-text: #78350f;
+  --routine: #047857;
+  --routine-bg: #d1fae5;
+  --routine-text: #064e3b;
+  --dismissed: #475569;
+  --dismissed-bg: #e2e8f0;
+  --dismissed-text: #1e293b;
+  --chart-bg: #f8fafc;
+  --chart-grid: #dbe4ef;
+  --chart-axis: #94a3b8;
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.1), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(45, 212, 191, 0.08), transparent 36%),
+    var(--bg);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.25rem 0.95rem;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border);
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.brand-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-strong);
+  letter-spacing: 0.02em;
+}
+
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.side-nav a {
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.48rem 0.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.side-nav a:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--accent);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.content {
+  min-width: 0;
+  padding: 1.35rem 1.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.hero {
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.85rem;
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem 1.4rem;
+  animation: fade-slide 0.38s ease both;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: var(--text-strong);
+}
+
+.status-banner {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid var(--border-strong);
+  color: var(--teal);
+}
+
+.hero-meta {
+  display: grid;
+  gap: 0.25rem;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.kpi-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  padding: 0.95rem 1.05rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+  animation: fade-slide 0.42s ease both;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.kpi-high { box-shadow: var(--shadow), 0 0 18px rgba(255, 77, 109, 0.16); }
+.kpi-medium { box-shadow: var(--shadow), 0 0 18px rgba(251, 191, 36, 0.14); }
+.kpi-routine { box-shadow: var(--shadow), 0 0 18px rgba(52, 211, 153, 0.14); }
+.kpi-rows { box-shadow: var(--shadow), 0 0 18px rgba(34, 211, 238, 0.14); }
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--mono);
+  font-size: 1.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.kpi-sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 1rem;
+  animation: fade-slide 0.45s ease both;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.95rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-head h2 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--teal);
+}
+
+.panel-sub {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.btn {
+  appearance: none;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+
+.btn.is-active {
+  background: var(--accent);
+  color: #04131c;
+  border-color: var(--accent);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.badge-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pulse-dot {
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse-dot 1.8s infinite ease-in-out;
+}
+
+.badge-high {
+  color: var(--high-text);
+  background: var(--high-bg);
+  border: 1px solid var(--high);
+}
+
+.badge-medium {
+  color: var(--medium-text);
+  background: var(--medium-bg);
+  border: 1px solid var(--medium);
+}
+
+.badge-routine {
+  color: var(--routine-text);
+  background: var(--routine-bg);
+  border: 1px solid var(--routine);
+}
+
+.badge-dismissed {
+  color: var(--dismissed-text);
+  background: var(--dismissed-bg);
+  border: 1px solid var(--dismissed);
+}
+
+.tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: help;
+}
+
+.tip:hover::after,
+.tip:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  width: min(260px, 72vw);
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: var(--shadow);
+  z-index: 60;
+  pointer-events: none;
+}
+
+.top3-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.top3-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.top3-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.top3-route {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.top3-why {
+  font-size: 0.89rem;
+  color: var(--text);
+  flex: 1 1 auto;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  margin-bottom: 0.9rem;
+  padding: 0.72rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+
+.filter-group,
+.bulk-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.search-input,
+.sort-select {
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.81rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text);
+}
+
+.search-input {
+  flex: 1 1 210px;
+  min-width: 170px;
+}
+
+.cards-stack,
+.charts-stack,
+.unusual-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.alert-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.7rem;
+  overflow: hidden;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.alert-card:hover {
+  border-color: var(--border-strong);
+}
+
+.alert-card.priority-high { border-left-color: var(--high); }
+.alert-card.priority-medium { border-left-color: var(--medium); }
+.alert-card.priority-routine { border-left-color: var(--routine); }
+.alert-card.is-dismissed { border-left-color: var(--dismissed); }
+
+.alert-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.alert-summary::-webkit-details-marker {
+  display: none;
+}
+
+.alert-summary::after {
+  content: "▸ Evidence";
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.77rem;
+  color: var(--accent);
+}
+
+.alert-details[open] > .alert-summary::after {
+  content: "▾ Collapse";
+}
+
+.alert-body {
+  padding: 0 1rem 0.95rem;
+  border-top: 1px solid var(--border);
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+.route-tag {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.time-tag {
+  font-family: var(--mono);
+  font-size: 0.79rem;
+  color: var(--muted);
+}
+
+.alert-why {
+  margin: 0.75rem 0 0.55rem;
+  font-size: 0.94rem;
+  color: var(--text-strong);
+}
+
+.drawer {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.drawer-row {
+  font-family: var(--mono);
+  font-size: 0.81rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.line-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.line-chip {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.line-chip:hover {
+  background: var(--surface-3);
+}
+
+.dismiss-note {
+  margin: 0.55rem 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.45rem;
+  background: var(--dismissed-bg);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.sub-heading {
+  margin: 1.15rem 0 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.chart-card,
+.unusual-card,
+.handoff-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  padding: 0.9rem 1rem;
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 0.85rem;
+  margin-bottom: 0.6rem;
+}
+
+.chart-head h3 {
+  font-size: 0.92rem;
+  color: var(--text-strong);
+}
+
+.chart-scroll {
+  overflow-x: auto;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border);
+  background: var(--chart-bg);
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+
+.compare-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.55rem;
+}
+
+.compare-box {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.compare-box h4 {
+  margin: 0 0 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+}
+
+.bar-track {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--dismissed-bg);
+  overflow: hidden;
+  margin: 0.35rem 0;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--accent));
+}
+
+.bar-fill-alert {
+  background: linear-gradient(90deg, var(--medium), var(--high));
+}
+
+.handoff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.handoff-box h3 {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.handoff-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.handoff-list li {
+  font-size: 0.87rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.handoff-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.footer-panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 1rem;
+}
+
+.quality-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  margin-bottom: 0.55rem;
+}
+
+.warnings-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.status-ok {
+  color: var(--routine);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.meta-line {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+.tip:focus-visible,
+.chart-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes fade-slide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.35);
+  }
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    padding: 0.7rem 1rem;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .side-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    flex: 1 1 auto;
+  }
+  .side-nav a {
+    flex: 0 0 auto;
+    padding: 0.32rem 0.55rem;
+    font-size: 0.82rem;
+  }
+  .sidebar-foot {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+  .kpi-grid,
+  .top3-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.known-limit-panel {
+  border-color: var(--medium);
+  box-shadow: var(--shadow), 0 0 18px rgba(251, 191, 36, 0.14);
+}
+
+.known-limit-panel .panel-head h2 {
+  color: var(--medium);
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.lab-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.lab-alerts {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+
+.lab-foot {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: 0.9rem 0.85rem 2rem;
+  }
+  .hero-meta {
+    text-align: left;
+  }
+  .kpi-grid,
+  .top3-grid,
+  .handoff-grid,
+  .compare-cols,
+  .lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .alert-summary::after {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  :root, [data-theme="dark"], [data-theme="light"] {
+    --bg: #fff;
+    --surface-1: #fff;
+    --surface-2: #fff;
+    --text: #111;
+    --text-strong: #000;
+    --muted: #333;
+    --border: #999;
+    --border-strong: #444;
+    --accent: #000;
+    --teal: #000;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 10.5pt;
+  }
+  .app-shell {
+    display: block;
+  }
+  .sidebar,
+  .toolbar,
+  .btn,
+  .tip,
+  .line-chip {
+    display: none !important;
+  }
+  .panel,
+  .hero,
+  .kpi-card,
+  .handoff-box {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  #handoff {
+    page-break-before: always;
+    break-before: page;
+    page-break-after: always;
+    break-after: page;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell" style="display:block">
+<main class="content" style="max-width:1160px;margin-inline:auto">
+<header class="hero">
+<div>
+<div class="eyebrow">Network Watch · Verification Suite</div>
+<h1>Scenario lab</h1>
+<div class="status-banner">10 of 11 scenarios behave as expected. 1 known limit.</div>
+</div>
+<div class="hero-meta">
+<div class="top-actions">
+<a class="btn" href="index.html">Main report</a>
+<button type="button" id="theme-toggle" class="theme-toggle">Light theme</button>
+</div>
+<span>Generated: 2026-12-11 05:39:34 UTC</span>
+</div>
+</header>
+<section class="panel known-limit-panel"><div class="panel-head"><h2>Known limit</h2><span class="panel-sub">Documented detection boundaries</span></div><ul class="handoff-list"><li><strong>split_upload</strong>: Individual flows under 100 MiB are not summed per destination yet, so ten 40 MiB uploads (400 MiB total) pass undetected.</li></ul></section>
+<section class="lab-grid"><article class="lab-card"><div class="chart-head"><h3>backup_ok</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: Scheduled evening backup matching all config.json rules</p><p><strong>Expected:</strong> Routine (Large outbound flow)<br><strong>Actual:</strong> Routine, Routine</p><ul class="lab-alerts"><li><strong>[Routine]</strong> 10.42.8.17 sent 450.0 MiB to 198.51.100.40 on TCP/443 on 2026-12-17 at 21:30:00 UTC, matching the &#x27;Evening backup&#x27; rule in desk notes.</li></ul><div class="lab-foot"><a class="btn" href="sim_backup_ok.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>backup_new_dest</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: Evening backup sent to an unexpected external destination</p><p><strong>Expected:</strong> High, Deviation (dst differs)<br><strong>Actual:</strong> High, Deviation</p><ul class="lab-alerts"><li><strong>[High]</strong> 10.42.8.17 sent 450.0 MiB to 203.0.113.99 on TCP/443 on 2026-12-17 at 21:30:00 UTC, deviating from the &#x27;Evening backup&#x27; desk-notes rule on dst (expected 198.51.100.40).</li></ul><div class="lab-foot"><a class="btn" href="sim_backup_new_dest.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>backup_wrong_time</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: Evening backup running at 03:10 UTC outside 21:00-22:00 UTC</p><p><strong>Expected:</strong> High, Deviation (window differs)<br><strong>Actual:</strong> High, Deviation</p><ul class="lab-alerts"><li><strong>[High]</strong> 10.42.8.17 sent 450.0 MiB to 198.51.100.40 on TCP/443 on 2026-12-17 at 03:10:00 UTC, deviating from the &#x27;Evening backup&#x27; desk-notes rule on window (expected 21:00-22:00 UTC).</li></ul><div class="lab-foot"><a class="btn" href="sim_backup_wrong_time.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>backup_wrong_size</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: Evening backup sending 900 MiB above 300-600 MiB range</p><p><strong>Expected:</strong> High, Deviation (size differs)<br><strong>Actual:</strong> High, Deviation</p><ul class="lab-alerts"><li><strong>[High]</strong> 10.42.8.17 sent 900.0 MiB to 198.51.100.40 on TCP/443 on 2026-12-17 at 21:30:00 UTC, deviating from the &#x27;Evening backup&#x27; desk-notes rule on size (expected 300-600 MiB).</li></ul><div class="lab-foot"><a class="btn" href="sim_backup_wrong_size.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>exfil</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: Single 300 MiB outbound upload to an unknown external IP</p><p><strong>Expected:</strong> High, Unexplained<br><strong>Actual:</strong> High, Unexplained</p><ul class="lab-alerts"><li><strong>[High]</strong> 10.42.3.40 sent 300.0 MiB to unknown destination 192.0.2.200 on TCP/443 on 2026-12-17 at 18:30:00 UTC, matching none of desk-notes expected work (Evening backup).</li></ul><div class="lab-foot"><a class="btn" href="sim_exfil.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>slow_scan</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: 13 distinct TCP ports contacted over 4 hours by one host</p><p><strong>Expected:</strong> Medium, Port activity detected<br><strong>Actual:</strong> Medium, 13 ports</p><ul class="lab-alerts"><li><strong>[Medium]</strong> 10.42.3.10 contacted 13 distinct TCP ports on 10.42.4.20 on 2026-12-17 from 09:00:00 to 13:00:00 UTC (over 4h, ~20 min apart), exceeding the 12-port scan rule with no match in desk-notes expected work (Evening backup).</li></ul><div class="lab-foot"><a class="btn" href="sim_slow_scan.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>fast_scan</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: 20 distinct TCP ports contacted in 5 minutes by one host</p><p><strong>Expected:</strong> Medium, Port activity detected<br><strong>Actual:</strong> Medium, 20 ports</p><ul class="lab-alerts"><li><strong>[Medium]</strong> 10.42.3.20 contacted 20 distinct TCP ports on 10.42.4.21 on 2026-12-17 from 14:00:00 to 14:04:45 UTC (over 5m, ~0.2 min apart), exceeding the 12-port scan rule with no match in desk-notes expected work (Evening backup).</li></ul><div class="lab-foot"><a class="btn" href="sim_fast_scan.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>just_under</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: 11 distinct TCP ports contacted (below port_limit=12)</p><p><strong>Expected:</strong> No scan alert<br><strong>Actual:</strong> 0 scan alerts</p><p class="empty">No alerts generated for this scenario.</p><div class="lab-foot"><a class="btn" href="sim_just_under.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>split_upload</h3><span class="badge badge-medium"><span aria-hidden="true">◆</span> KNOWN LIMIT</span></div><p class="meta-line">Injected: Ten 40 MiB uploads (400 MiB total) to one unknown IP</p><p><strong>Expected:</strong> Known gap: High Unexplained (per-flow limit misses split)<br><strong>Actual:</strong> 0 alerts (each 40 MiB &lt; 100 MiB)</p><p class="empty">No alerts generated for this scenario.</p><div class="lab-foot"><a class="btn" href="sim_split_upload.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>messy</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: Mixed UTC formats, bad port, negative bytes, wrong columns</p><p><strong>Expected:</strong> 4+ row warnings, no crash<br><strong>Actual:</strong> 4 warnings, 1996 flows</p><p class="empty">No alerts generated for this scenario.</p><div class="lab-foot"><a class="btn" href="sim_messy.html">Open report</a></div></article><article class="lab-card"><div class="chart-head"><h3>clean</h3><span class="badge badge-routine"><span aria-hidden="true">✓</span> PASS</span></div><p class="meta-line">Injected: Normal campus traffic only</p><p><strong>Expected:</strong> No High alerts<br><strong>Actual:</strong> 0 High, 0 total</p><p class="empty">No alerts generated for this scenario.</p><div class="lab-foot"><a class="btn" href="sim_clean.html">Open report</a></div></article></section>
+</main>
+</div>
+<script>(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');function a(t){r.setAttribute('data-theme',t);if(b){b.textContent=t==='dark'?'Light theme':'Dark theme';}try{localStorage.setItem('nw-theme',t);}catch(e){}}try{var s=localStorage.getItem('nw-theme');if(s==='light'||s==='dark')a(s);}catch(e){}if(b)b.addEventListener('click',function(){a(r.getAttribute('data-theme')==='light'?'dark':'light');});})();</script>
+</body>
+</html>

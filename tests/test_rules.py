@@ -12,6 +12,7 @@ from flows import read
 from notes import dismiss as save_dismissal, load as load_notes
 from report import incident_summary, write_html
 from rules import LARGE_UPLOAD, PORT_ACTIVITY, scan
+from simulate import SCENARIOS, evaluate_scenario, generate_csv
 
 
 def test_backup_new_dest():
@@ -97,6 +98,19 @@ def test_config_defaults_and_dismissal_handoff():
         assert "Verified scheduled job" in summary
 
 
+def test_all_simulated_scenarios():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        for name in SCENARIOS:
+            csv_path = tmp_dir / f"sim_{name}.csv"
+            generate_csv(name, csv_path, cfg_path=ROOT / "config.json")
+            status, actual = evaluate_scenario(name, csv_path, cfg_path=ROOT / "config.json")
+            if name == "split_upload":
+                assert status == "XFAIL", f"split_upload expected XFAIL, got {status} ({actual})"
+            else:
+                assert status == "PASS", f"{name} failed: {status} ({actual})"
+
+
 def main():
     tests = [
         test_backup_new_dest,
@@ -104,6 +118,7 @@ def main():
         test_messy_csv_logs_warnings_without_crashing,
         test_clean_csv_has_no_high_alerts,
         test_config_defaults_and_dismissal_handoff,
+        test_all_simulated_scenarios,
     ]
     for fn in tests:
         fn()
